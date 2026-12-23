@@ -4,7 +4,7 @@ const $ = i => document.getElementById(i), esc = v => String(v ?? "").replace(/[
 const calm = SHOP.animation !== "on" && matchMedia("(prefers-reduced-motion:reduce)").matches; document.documentElement.classList.toggle("calm", calm);
 const money = n => SHOP.currency + " " + Number(n).toLocaleString("en"), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ss = t => t * t * (3 - 2 * t);
 const on = h => Shirt3D.lum(h) > .6 ? "#141418" : "#ffffff", mid = s => s.sizes[Math.min(1, s.sizes.length - 1)];
-document.title = SHOP.name + " shirts"; document.querySelectorAll("[data-shop]").forEach(e => e.textContent = SHOP[e.dataset.shop]); $("mail").textContent = SHOP.email; $("mail").href = "mailto:" + SHOP.email;
+document.title = SHOP.name; document.querySelectorAll("[data-shop]").forEach(e => e.textContent = SHOP[e.dataset.shop]); $("mail").textContent = SHOP.email; $("mail").href = "mailto:" + SHOP.email;
 
 /* ---------- giant word ---------- */
 let word = "";

@@ -4,7 +4,7 @@
    ============================================================ */
 
 const SHOP = {
-  name: "Dhaaga",                 // brand ka naam
+  name: "Shirt Store",             // brand ka naam
   currency: "Rs",
   whatsapp: "",                   // e.g. "923001234567" (+ aur space ke baghair). Khali ho to order button band rehta hai
   email: "hello@example.com",
