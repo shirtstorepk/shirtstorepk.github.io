@@ -39,8 +39,9 @@ const SHIRTS = [
     color: "#f1eee6", bg: "#7fb9dd", ink: "#17325c", ink2: "#17325c", print: "stripes", says: "", sleeve: "long", image: "" },
 ];
 
-/* "Apna design" section ke rang: [shirt ka rang, screen ka rang, rang ka naam] */
+/* "Design your own" section ke rang: [rang, rang ka naam]. Naya rang add karne ke liye aik aur ["#......", "Name"], likhein */
 const COLORS = [
-  ["#f3f1ec", "#ffbe1a", "White"], ["#1d1e23", "#ec3a26", "Black"], ["#d8291b", "#f7b4c9", "Red"],
-  ["#1b3fbf", "#7fb9dd", "Blue"], ["#f2a0ba", "#2550e0", "Pink"], ["#f0b417", "#30323b", "Yellow"],
+  ["#f3f1ec", "White"], ["#1d1e23", "Black"], ["#6d717c", "Grey"], ["#d8291b", "Red"], ["#6b1530", "Maroon"], ["#e8641b", "Orange"],
+  ["#f0b417", "Yellow"], ["#e9d9b8", "Cream"], ["#7ab53a", "Lime"], ["#0f6b46", "Green"], ["#13a08f", "Teal"], ["#8fc7ee", "Sky"],
+  ["#1b3fbf", "Blue"], ["#14264d", "Navy"], ["#5a2c91", "Purple"], ["#f2a0ba", "Pink"],
 ];

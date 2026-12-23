@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>3D shirt shop</title>
-<meta name="claude:search" content="A motion graphics shop for shirts. A realistic 3D shirt spins, changes design and moves with the scroll behind and in front of giant kinetic type. Visitors drag it, put their own picture or words on it, and add shirts to a bag.">
+<meta name="claude:search" content="A motion graphics shop for shirts. A realistic 3D shirt spins, changes design and moves with the scroll behind and in front of giant kinetic type. Visitors drag it, design their own kit with patterns, colours, names, numbers and pictures, and add shirts to a bag.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Anton&family=Graduate&family=Permanent+Marker&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
 
 <header>
   <a class="logo" href="#top" data-shop="name"></a>
-  <nav aria-label="Main"><a href="#shop">Shop</a><a href="#studio">Your design</a></nav>
+  <nav aria-label="Main"><a href="#shop">Shop</a><a href="#studio">Design</a></nav>
   <button id="bagBtn" type="button">Bag <b id="bagCount">0</b></button>
 </header>
 
@@ -43,17 +43,36 @@
 
   <section id="studio">
     <div class="panel">
-      <h2>Put your design on it</h2>
-      <p>Choose a colour, type a word or add a picture. Drag the shirt to turn it.</p>
-      <div class="row" id="cols" role="group" aria-label="Shirt colour"></div>
-      <label for="cText">Your word</label>
-      <input id="cText" type="text" maxlength="10" value="HELLO" autocomplete="off">
-      <label for="cFile">Your picture</label>
-      <input id="cFile" type="file" accept="image/*">
-      <div class="row"><button id="cClear" type="button">Remove picture</button><button id="cSleeve" type="button">Long sleeves</button></div>
-      <div class="sizes" id="cSizes" role="group" aria-label="Size"></div>
-      <button id="cAdd" class="fill" type="button"></button>
+      <h2>Design your own shirt</h2>
+      <div class="tabs" id="tabs" role="group" aria-label="What to change"><button type="button" data-t="design" aria-pressed="true">Design</button><button type="button" data-t="colours" aria-pressed="false">Colours</button><button type="button" data-t="text" aria-pressed="false">Text</button><button type="button" data-t="picture" aria-pressed="false">Picture</button></div>
+      <div class="panes">
+        <div data-p="design">
+          <div id="pats" role="group" aria-label="Pattern"></div>
+          <label for="kZ">Pattern size</label><input id="kZ" type="range" min="0.5" max="1.8" step="0.05">
+          <b class="lab">Sleeve design</b><div class="opts" id="kSm" role="group" aria-label="Sleeve design"></div>
+          <b class="lab">Sleeve length</b><div class="opts" id="kLen" role="group" aria-label="Sleeve length"></div>
+        </div>
+        <div data-p="colours" hidden>
+          <b class="lab">Pick a part, then its colour</b>
+          <div id="parts" role="group" aria-label="Part of the shirt"></div>
+          <div id="cols" role="group" aria-label="Colour"></div>
+          <label for="kAny">Any other colour</label><input id="kAny" type="color">
+        </div>
+        <div data-p="text" hidden>
+          <label for="kSays">Word on the front</label><input id="kSays" type="text" maxlength="12" autocomplete="off">
+          <div class="two"><div><label for="kNm">Name on the back</label><input id="kNm" type="text" maxlength="14" autocomplete="off"></div><div><label for="kNo">Number</label><input id="kNo" type="text" maxlength="2" inputmode="numeric" autocomplete="off"></div></div>
+          <b class="lab">Letter style</b><div class="opts" id="kFont" role="group" aria-label="Letter style"></div>
+        </div>
+        <div data-p="picture" hidden>
+          <label for="cFile">Your logo or picture</label><input id="cFile" type="file" accept="image/*">
+          <b class="lab">Where it goes</b><div class="opts" id="kPl" role="group" aria-label="Where the picture goes"></div>
+          <label for="kPz">Picture size</label><input id="kPz" type="range" min="0.4" max="1.3" step="0.05">
+          <button id="cClear" type="button">Remove picture</button>
+        </div>
+      </div>
+      <div class="foot"><div class="sizes" id="cSizes" role="group" aria-label="Size"></div><button id="cAdd" class="fill" type="button"></button></div>
     </div>
+    <div class="view" role="group" aria-label="View and tools"><button type="button" id="vF">Front</button><button type="button" id="vB">Back</button><button type="button" id="vR">Surprise me</button><button type="button" id="vS">Save<span>picture</span></button><button type="button" id="vX">Reset</button></div>
   </section>
 </main>
 
@@ -66,6 +85,7 @@
 <script src="shirts.js"></script>
 <script src="mesh-tee.js"></script>
 <script src="mesh-long.js"></script>
+<script src="kit.js"></script>
 <script src="shirt3d.js"></script>
 <script src="script.js"></script>
 </body>

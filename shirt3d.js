@@ -25,7 +25,7 @@ const Shirt3D = (() => {
     split -= split % 3; g.addGroup(0, split, 0); g.addGroup(split, ix.length - split, 1);
 
     // collar rib and rolled edges swept along the open edges
-    const trims = { rib: [], edge: [] }, neckY = Math.max(...m.loops.map(l => pos[l[0] * 3 + 1]));
+    const trims = { rib: [], edge: [], cuff: [] }, neckY = Math.max(...m.loops.map(l => pos[l[0] * 3 + 1]));
     for (const l of m.loops) {
       const neck = pos[l[0] * 3 + 1] === neckY, L = l.length, P = l.map(i => new T.Vector3().fromArray(pos, i * 3)), Q = l.map(i => new T.Vector3().fromArray(nor, i * 3)), mid = new T.Vector3(); P.forEach(v => mid.addScaledVector(v, 1 / L));
       let D = P.map((v, i) => { const t = P[(i + 1) % L].clone().sub(P[(i + L - 1) % L]).normalize(); return Q[i].clone().cross(t).normalize(); });
@@ -39,7 +39,7 @@ const Shirt3D = (() => {
       for (let i = 0; i <= L; i++) { const j = i % L; if (i) run += R[j].distanceTo(R[(i - 1) % L]); prof.forEach(([a, b], k) => { const q = R[j].clone().addScaledVector(D[j], a).addScaledVector(Z[j], b); v.push(q.x, q.y, q.z); u.push(run * 8, k / K); }); }
       for (let i = 0; i < L; i++) for (let k = 0; k < K; k++) { const a = i * K + k, b = i * K + (k + 1) % K, c = a + K, d = b + K; id.push(a, c, b, b, c, d); }
       const e = new T.BufferGeometry(); e.setAttribute("position", new T.Float32BufferAttribute(v, 3)); e.setAttribute("uv", new T.Float32BufferAttribute(u, 2)); e.setIndex(id); e.computeVertexNormals();
-      trims[neck ? "rib" : "edge"].push(e);
+      trims[neck ? "rib" : Math.abs(P.reduce((n, q) => n + q.x, 0) / L) > .08 ? "cuff" : "edge"].push(e);
     }
     return geo[kind] = { g, trims, kind };
   };
@@ -67,7 +67,7 @@ const Shirt3D = (() => {
     const kind = s.sleeve === "long" ? "long" : "short", x = c.getContext("2d"), k = c.width / W[kind]; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = s.color; x.fillRect(0, 0, c.width, c.height);
     x.setTransform(k, 0, 0, c.height / HIGH, c.width / 2, TOP * c.height / HIGH);
     const F = "900 100px Archivo, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "alphabetic";
-    const say = (t, y, wide, high, fill, line) => { if (!t) return; x.save(); x.font = F; try { x.fontStretch = "expanded"; } catch {} const m = x.measureText(t), h = m.actualBoundingBoxAscent || 70, sx = wide / m.width, sy = high ? high / h : sx; x.translate(0, y); x.scale(Math.min(sx, sy * 1.7), high ? Math.min(sy, sx * 1.9) : sy); if (line) { x.lineWidth = 1.6; x.strokeStyle = line; x.strokeText(t, 0, 0); } else { x.fillStyle = fill; x.fillText(t, 0, 0); } x.restore(); };
+    const say = (t, y, wide, high, fill, line, font, halo) => { if (!t) return; x.save(); x.font = font || F; try { x.fontStretch = "expanded"; } catch {} const m = x.measureText(t), h = m.actualBoundingBoxAscent || 70, sx = wide / m.width, sy = high ? high / h : sx; x.translate(0, y); x.scale(Math.min(sx, sy * 1.7), high ? Math.min(sy, sx * 1.9) : sy); if (line) { x.lineWidth = 1.6; x.strokeStyle = line; x.strokeText(t, 0, 0); } else { if (halo) { x.lineJoin = "round"; x.lineWidth = 9; x.strokeStyle = halo; x.strokeText(t, 0, 0); } x.fillStyle = fill; x.fillText(t, 0, 0); } x.restore(); };
     const A = s.ink, B = s.ink2 || s.ink, word = s.says || "";
     if (s.print === "stripes") { x.fillStyle = A; for (let y = .15; y < .69; y += .036) x.fillRect(-1, y, 2, .013); }
     if (s.print === "stack") { const n = back ? 6 : 4; for (let i = 0; i < n; i++) say(word, .2 + i * .073, .34, .06, i % 2 ? null : A, i % 2 ? A : null); }
@@ -75,8 +75,12 @@ const Shirt3D = (() => {
     if (s.print === "waves") { x.lineWidth = .0075; for (let i = 0; i < 13; i++) { x.strokeStyle = i % 3 === 1 ? B : A; x.beginPath(); for (let q = -.17; q <= .17; q += .004) { const y = .17 + i * .0175 + Math.sin(q * 21 + i * .42) * .017 * (1 - i / 22); q === -.17 ? x.moveTo(q, y) : x.lineTo(q, y); } x.stroke(); } say(word, .47, .34, 0, A); }
     if (s.print === "dots") { for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const X = (i - 4) * .036, Y = .16 + j * .036, d = Math.hypot(i - 4, j - 4) / 5.6; x.fillStyle = (i + j) % 3 ? A : B; x.beginPath(); x.arc(X, Y, Math.max(.0015, .0175 * (back ? d : 1 - d)), 0, 7); x.fill(); } }
     if (s.print === "small") { if (back) { say(word, .21, .36, .08, A); say(word, .3, .36, .08, null, B); say(word, .39, .36, .08, null, B); } else { x.save(); x.translate(.092, 0); say(word, .18, .085, 0, A); x.fillStyle = A; x.fillRect(-.0425, .188, .085, .004); x.restore(); } }
-    if (s.print === "custom" && word && !(s.pic && !back)) say(word, s.pic ? .24 : .27, .33, word.length < 4 ? .13 : .11, A);
-    if (s.pic && !back) { const i = s.pic, q = Math.min(.3 / i.width, .32 / i.height); x.drawImage(i, -i.width * q / 2, .155, i.width * q, i.height * q); if (s.print === "custom") say(word, .155 + i.height * q + .05, .26, 0, A); }
+    if (s.print === "kit") {
+      KIT.paint(x, s, back, kind); const f = KIT.FONTS[s.font][1], halo = s.pat === "plain" ? null : lum(s.txt) > .5 ? "#141418" : "#ffffff", put = (cx, top, w, h) => { const q = Math.min(w / s.pic.width, h / s.pic.height); x.drawImage(s.pic, cx - s.pic.width * q / 2, top, s.pic.width * q, s.pic.height * q); return top + s.pic.height * q; };
+      if (back) { say(s.nm, .15, .3, .042, s.txt, null, f, halo); say(s.no, .4, s.no.length > 1 ? .29 : .15, .2, s.txt, null, f, halo); if (s.pic && s.pl === "back") s.no ? put(0, .44, .3 * s.pz, .13 * s.pz) : put(0, .2, .3 * s.pz, .32 * s.pz); }
+      else { let y = .29; if (s.pic && s.pl === "chest") y = put(0, .2, .3 * s.pz, .3 * s.pz) + .075; if (s.pic && s.pl === "badge") put(.105, .115, .09 * s.pz, .075 * s.pz); if (s.no) { x.save(); x.translate(-.105, 0); say(s.no, .175, .07, .058, s.txt, null, f, halo); x.restore(); } say(word, Math.min(y, .64), .33, word.length < 4 ? .1 : .085, s.txt, null, f, halo); }
+    }
+    if (s.pic && !back && s.print !== "kit") { const i = s.pic, q = Math.min(.3 / i.width, .32 / i.height); x.drawImage(i, -i.width * q / 2, .155, i.width * q, i.height * q); }
     // stitch lines: hem, cuffs and shoulders
     const an = (kind === "long" ? 30 : 28) * Math.PI / 180, L = kind === "long" ? .56 : .235, O = kind === "long" ? .115 : .195, co = Math.cos(an), si = Math.sin(an);
     x.strokeStyle = lum(s.color) > .4 ? "rgba(0,0,0,.3)" : "rgba(255,255,255,.22)"; x.lineWidth = .0014; x.setLineDash([.0042, .0024]);
@@ -90,16 +94,16 @@ const Shirt3D = (() => {
     const kb = knit.clone(); kb.repeat.set(W[kind] * 95, HIGH * 95); kb.needsUpdate = true;
     const base = { roughness: .82, sheen: .35, sheenRoughness: .6, side: T.DoubleSide, envMapIntensity: 1 };
     const mats = sides.map(map => move(new T.MeshPhysicalMaterial({ ...base, map, bumpMap: kb, bumpScale: .28, vertexColors: true })));
-    const ribM = move(new T.MeshPhysicalMaterial({ ...base, bumpMap: rib, bumpScale: 1.4 })), edgeM = move(new T.MeshPhysicalMaterial(base));
+    const ribM = move(new T.MeshPhysicalMaterial({ ...base, bumpMap: rib, bumpScale: 1.4 })), edgeM = move(new T.MeshPhysicalMaterial(base)), cuffM = move(new T.MeshPhysicalMaterial(base));
     const depth = move(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }));
     const add = (g, m) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.customDepthMaterial = depth; o.frustumCulled = false; grp.add(o); };
-    add(G.g, mats); G.trims.rib.forEach(g => add(g, ribM)); G.trims.edge.forEach(g => add(g, edgeM));
-    const set = s => { for (const m of mats) { m.sheenColor.set(s.color).lerp(new T.Color("#fff"), .3); } ribM.color.set(s.color).multiplyScalar(.93); edgeM.color.set(s.color); ribM.sheenColor.copy(mats[0].sheenColor); edgeM.sheenColor.copy(mats[0].sheenColor); sides.forEach((t, i) => { paint(t.image, s, i === 1); t.needsUpdate = true; }); };
-    set(spec); grp.userData = { set, kind, free() { sides.forEach(t => t.dispose()); kb.dispose(); [...mats, ribM, edgeM, depth].forEach(m => m.dispose()); } }; return grp;
+    add(G.g, mats); G.trims.rib.forEach(g => add(g, ribM)); G.trims.edge.forEach(g => add(g, edgeM)); G.trims.cuff.forEach(g => add(g, cuffM));
+    const set = s => { for (const m of mats) { m.sheenColor.set(s.color).lerp(new T.Color("#fff"), .3); } ribM.color.set(s.col || s.color).multiplyScalar(.93); edgeM.color.set(s.color); cuffM.color.set(s.cuff || s.color); cuffM.sheenColor.copy(mats[0].sheenColor); ribM.sheenColor.copy(mats[0].sheenColor); edgeM.sheenColor.copy(mats[0].sheenColor); sides.forEach((t, i) => { paint(t.image, s, i === 1); t.needsUpdate = true; }); };
+    set(spec); grp.userData = { set, kind, free() { sides.forEach(t => t.dispose()); kb.dispose(); [...mats, ribM, edgeM, cuffM, depth].forEach(m => m.dispose()); } }; return grp;
   };
   // one plain shirt in one colour, no print sheet: very light
   const plain = (color, kind) => { bumps(); const G = load(kind), grp = new T.Group(), m = move(new T.MeshPhysicalMaterial({ color, roughness: .82, sheen: .35, side: T.DoubleSide, vertexColors: true })), n = move(new T.MeshPhysicalMaterial({ color, roughness: .82, side: T.DoubleSide }));
-    grp.add(new T.Mesh(G.g, [m, m])); [...G.trims.rib, ...G.trims.edge].forEach(g => grp.add(new T.Mesh(g, n))); grp.traverse(o => o.frustumCulled = false); return grp; };
+    grp.add(new T.Mesh(G.g, [m, m])); [...G.trims.rib, ...G.trims.edge, ...G.trims.cuff].forEach(g => grp.add(new T.Mesh(g, n))); grp.traverse(o => o.frustumCulled = false); return grp; };
 
   const studio = (canvasEl, shadow = 2048) => {
     const r = new T.WebGLRenderer({ canvas: canvasEl, alpha: true, antialias: true, preserveDrawingBuffer: !!shadow && shadow < 0 });
@@ -112,5 +116,7 @@ const Shirt3D = (() => {
     const rim = new T.DirectionalLight("#fff", 1.1); rim.position.set(3, 1.5, -2); s.add(rim);
     const cam = new T.PerspectiveCamera(26, 1, .1, 20); cam.position.z = 3.2; return { r, s, cam, key };
   };
-  return { make, plain, studio, U, lum };
+  // small flat picture of a design
+  const flat = (c, s, back) => { const x = c.getContext("2d"), k = c.width / W.short, v = c.height / HIGH; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.save(); x.setTransform(k, 0, 0, v, c.width / 2, TOP * v); KIT.outline(x, back ? .022 : .098); x.clip(); paint(c, { ...s, sleeve: "short" }, back); x.restore(); x.setTransform(k, 0, 0, v, c.width / 2, TOP * v); x.strokeStyle = s.col; x.lineWidth = .018; x.setLineDash([]); x.beginPath(); x.moveTo(-.092, 0); x.quadraticCurveTo(0, back ? .044 : .196, .092, 0); x.stroke(); x.setTransform(1, 0, 0, 1, 0, 0); };
+  return { make, plain, studio, U, lum, flat };
 })();
