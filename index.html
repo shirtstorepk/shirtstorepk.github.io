@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Anton&family=Graduate&family=Permanent+Marker&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="bg" aria-hidden="true"><div id="wipe"></div><div id="word"></div></div>
@@ -59,9 +59,12 @@
           <label for="kAny">Any other colour</label><input id="kAny" type="color">
         </div>
         <div data-p="text" hidden>
-          <label for="kSays">Word on the front</label><input id="kSays" type="text" maxlength="12" autocomplete="off">
-          <div class="two"><div><label for="kNm">Name on the back</label><input id="kNm" type="text" maxlength="14" autocomplete="off"></div><div><label for="kNo">Number</label><input id="kNo" type="text" maxlength="2" inputmode="numeric" autocomplete="off"></div></div>
-          <b class="lab">Letter style</b><div class="opts" id="kFont" role="group" aria-label="Letter style"></div>
+          <b class="lab">Your text, as many lines as you like</b>
+          <div id="lines"></div>
+          <div class="opts"><button id="lAdd" type="button">Add a line</button><button id="lAll" type="button">Use this style on all lines</button></div>
+          <b class="lab sec">Name and number</b>
+          <div class="two"><div><label for="kNm">Name on the back</label><input id="kNm" type="text" placeholder="ALI KHAN" maxlength="14" autocomplete="off"></div><div><label for="kNo">Number</label><input id="kNo" type="text" placeholder="10" maxlength="2" inputmode="numeric" autocomplete="off"></div></div>
+          <b class="lab">Name and number style</b><div class="opts" id="kFont" role="group" aria-label="Name and number style"></div>
         </div>
         <div data-p="picture" hidden>
           <label for="cFile">Your logo or picture</label><input id="cFile" type="file" accept="image/*">
@@ -82,11 +85,11 @@
 <div id="say" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
-<script src="shirts.js"></script>
+<script src="shirts.js?v=3"></script>
 <script src="mesh-tee.js"></script>
 <script src="mesh-long.js"></script>
-<script src="kit.js"></script>
-<script src="shirt3d.js"></script>
-<script src="script.js"></script>
+<script src="kit.js?v=3"></script>
+<script src="shirt3d.js?v=3"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>

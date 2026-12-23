@@ -77,8 +77,10 @@ const Shirt3D = (() => {
     if (s.print === "small") { if (back) { say(word, .21, .36, .08, A); say(word, .3, .36, .08, null, B); say(word, .39, .36, .08, null, B); } else { x.save(); x.translate(.092, 0); say(word, .18, .085, 0, A); x.fillStyle = A; x.fillRect(-.0425, .188, .085, .004); x.restore(); } }
     if (s.print === "kit") {
       KIT.paint(x, s, back, kind); const f = KIT.FONTS[s.font][1], halo = s.pat === "plain" ? null : lum(s.txt) > .5 ? "#141418" : "#ffffff", put = (cx, top, w, h) => { const q = Math.min(w / s.pic.width, h / s.pic.height); x.drawImage(s.pic, cx - s.pic.width * q / 2, top, s.pic.width * q, s.pic.height * q); return top + s.pic.height * q; };
-      if (back) { say(s.nm, .15, .3, .042, s.txt, null, f, halo); say(s.no, .4, s.no.length > 1 ? .29 : .15, .2, s.txt, null, f, halo); if (s.pic && s.pl === "back") s.no ? put(0, .44, .3 * s.pz, .13 * s.pz) : put(0, .2, .3 * s.pz, .32 * s.pz); }
-      else { let y = .29; if (s.pic && s.pl === "chest") y = put(0, .2, .3 * s.pz, .3 * s.pz) + .075; if (s.pic && s.pl === "badge") put(.105, .115, .09 * s.pz, .075 * s.pz); if (s.no) { x.save(); x.translate(-.105, 0); say(s.no, .175, .07, .058, s.txt, null, f, halo); x.restore(); } say(word, Math.min(y, .64), .33, word.length < 4 ? .1 : .085, s.txt, null, f, halo); }
+      const mine = (s.lines || []).filter(l => l.t.trim() && (l.d === "back") === !!back); let from = back ? s.no ? .43 : s.nm ? .165 : .09 : s.no || (s.pic && s.pl === "badge") ? .19 : .15;
+      if (back) { say(s.nm, .15, .3, .042, s.txt, null, f, halo); say(s.no, .4, s.no.length > 1 ? .29 : .15, .2, s.txt, null, f, halo); if (s.pic && s.pl === "back") from = .015 + (s.no ? put(0, .44, .3 * s.pz, .13 * s.pz) : put(0, .2, .3 * s.pz, .32 * s.pz)); }
+      else { if (s.pic && s.pl === "chest") from = put(0, .2, .3 * s.pz, .3 * s.pz) + .01; if (s.pic && s.pl === "badge") put(.105, .115, .09 * s.pz, .075 * s.pz); if (s.no) { x.save(); x.translate(-.105, 0); say(s.no, .175, .07, .058, s.txt, null, f, halo); x.restore(); } }
+      if (mine.length) KIT.write(x, mine, from);
     }
     if (s.pic && !back && s.print !== "kit") { const i = s.pic, q = Math.min(.3 / i.width, .32 / i.height); x.drawImage(i, -i.width * q / 2, .155, i.width * q, i.height * q); }
     // stitch lines: hem, cuffs and shoulders

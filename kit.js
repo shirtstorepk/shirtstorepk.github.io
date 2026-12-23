@@ -31,6 +31,14 @@ const KIT = (() => {
     yoke: ["Shoulders", (x, A, B, z) => { const y = .1 * z, p = (o, c) => poly(x, c, [[-1, -.1], [1, -.1], [1, y + .11 + o], [.26, y + .06 + o], [0, y + .09 + o], [-.26, y + .06 + o], [-1, y + .11 + o]]); p(.012, B); p(0, A); }],
   };
   const FONTS = { bold: ["Bold", "900 100px Archivo, Arial, sans-serif"], tall: ["Tall", "400 100px Anton, Impact, sans-serif"], college: ["College", "400 100px Graduate, Georgia, serif"], marker: ["Marker", "400 100px 'Permanent Marker', cursive"] };
+  // text lines: [naam, font, kaun se weight]
+  const TYPE = { modern: ["Modern", "Archivo", [300, 400, 700, 900]], clean: ["Clean", "Montserrat", [300, 400, 700, 900]], classic: ["Classic", "Playfair Display", [400, 700, 900]], slab: ["Slab", "Roboto Slab", [300, 400, 700, 900]], narrow: ["Narrow", "Oswald", [300, 400, 700]], tall: ["Tall", "Anton", [400, 700]], college: ["College", "Graduate", [400, 700]], future: ["Future", "Orbitron", [400, 700, 900]], script: ["Script", "Dancing Script", [400, 700]], brush: ["Brush", "Pacifico", [400, 700]], hand: ["Hand", "Caveat", [400, 700]], marker: ["Marker", "Permanent Marker", [400, 700]], typed: ["Typed", "Courier Prime", [400, 700]], urdu: ["اردو", "Noto Nastaliq Urdu", [400, 700]] };
+  const face = l => `${l.i ? "italic " : ""}${l.w} 100px "${TYPE[l.f][1]}", Archivo, "Noto Nastaliq Urdu", sans-serif`;
+  // lines sit under each other from y; if they reach the hem, all get smaller together
+  const write = (x, list, y) => { y = Math.min(y, .5); const lead = l => l.s * (l.f === "urdu" ? 2 : 1.22), k = Math.min(1, (.665 - y) / list.reduce((n, l) => n + lead(l), 0));
+    for (const l of list) { y += lead(l) * k; x.save(); x.font = face(l); x.direction = /[\u0590-\u08ff]/.test(l.t) ? "rtl" : "ltr"; x.textAlign = "center"; const w = x.measureText(l.t).width || 1, q = Math.min(l.s * k / 100, .43 / w); x.translate(l.x, y - l.s * k * (l.f === "urdu" ? .75 : .24) + l.y); x.scale(q, q);
+      if (l.o) { const n = parseInt(l.c.slice(1), 16), light = .3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255) > 128; x.lineJoin = "round"; x.lineWidth = l.w < 700 ? 8 : 11; x.strokeStyle = light ? "#141418" : "#ffffff"; x.strokeText(l.t, 0, 0); if (l.u) x.strokeRect(-w / 2, 13, w, 6); }
+      x.fillStyle = l.c; x.fillText(l.t, 0, 0); if (l.u) x.fillRect(-w / 2, 13, w, 6); x.restore(); } };
   const SLEEVES = { plain: "Plain", same: "Same as body", stripe: "Long stripe", hoops: "Bands" };
   // colours of one shirt: body, pattern 1, pattern 2, sleeves, cuffs, collar, text
   const MIX = [["#d8291b", "#f3f1ec", "#1d1e23", "#f3f1ec", "#d8291b", "#1d1e23", "#1d1e23"], ["#1b3fbf", "#f0b417", "#f3f1ec", "#1b3fbf", "#f0b417", "#f0b417", "#f3f1ec"], ["#0f6b46", "#f3f1ec", "#f0b417", "#0f6b46", "#f3f1ec", "#f3f1ec", "#f3f1ec"], ["#1d1e23", "#e8641b", "#6d717c", "#1d1e23", "#e8641b", "#e8641b", "#f3f1ec"], ["#8fc7ee", "#f3f1ec", "#14264d", "#8fc7ee", "#14264d", "#14264d", "#14264d"], ["#6b1530", "#8fc7ee", "#f3f1ec", "#8fc7ee", "#6b1530", "#8fc7ee", "#f3f1ec"], ["#f3f1ec", "#5a2c91", "#f2a0ba", "#5a2c91", "#f2a0ba", "#5a2c91", "#1d1e23"], ["#f2a0ba", "#1d1e23", "#f3f1ec", "#1d1e23", "#f2a0ba", "#1d1e23", "#1d1e23"], ["#14264d", "#13a08f", "#f3f1ec", "#13a08f", "#14264d", "#f3f1ec", "#f3f1ec"], ["#f0b417", "#0f6b46", "#1d1e23", "#0f6b46", "#f0b417", "#0f6b46", "#1d1e23"]];
@@ -48,5 +56,5 @@ const KIT = (() => {
   };
   // outline of the flat shirt, for small pictures
   const outline = (x, neck) => { const { an, L, O } = geo("short"), c = Math.cos(an), s = Math.sin(an), R = [[.092, 0], [.232, .046], [.232 + L * c, .046 + L * s], [.232 + L * c - O * s, .046 + L * s + O * c], [.275, .285], [.272, .7]]; x.beginPath(); x.moveTo(-.092, 0); x.quadraticCurveTo(0, neck * 2, .092, 0); R.slice(1).forEach(p => x.lineTo(...p)); R.slice().reverse().forEach(p => x.lineTo(-p[0], p[1])); x.closePath(); };
-  return { PAT, FONTS, SLEEVES, MIX, paint, outline };
+  return { TYPE, face, write, PAT, FONTS, SLEEVES, MIX, paint, outline };
 })();
